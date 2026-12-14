@@ -1,8 +1,32 @@
 # Multiplexed neural networks
 
+**Neural networks whose weights depend on the input: a control network sets the main network's weights for every sample. Header-only C++17 with exact backpropagation and a parameter-matched MLP benchmark.**
+
+[![CI](https://github.com/fekoester/Multiplexed-Neural-Networks/actions/workflows/ci.yml/badge.svg)](https://github.com/fekoester/Multiplexed-Neural-Networks/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C.svg)
+![header-only](https://img.shields.io/badge/library-header--only-informational.svg)
+
+<p align="center">
+  <img src="docs/architecture.svg" width="760" alt="Diagram: the control network's activations b_i mix slices of a weight tensor M_i into the main network's weights">
+</p>
+
 Two networks, where the layer activations of one (the *control* network) set the weights of the other (the *main* network) for every sample. The main network's weights are no longer constants. They become functions of the input, which makes this a hypernetwork, or multiplicative-interaction, model (Ha et al. 2016, *HyperNetworks*; Jayakumar et al. 2020, *Multiplicative Interactions and Where to Find Them*).
 
 The code is header-only C++17 with no dependencies (`include/mnn/`). It has exact backpropagation, checked against finite differences, a training CLI and a benchmark against MLPs with the same parameter count.
+
+**Highlights** (details in [Results](#results))
+- On a context-gated task, a multiplexed net with **no hidden layer and 1156 parameters reaches 95.8 %**, above every MLP tested, including ones with 9× the parameters (best: 90.8 %).
+- On UCI letter recognition it is level with a parameter-matched deep MLP (95.95 ± 0.24 % vs 95.69 ± 0.14 %), but gets there much faster: 93.5 % after 4 epochs vs 87.3 %.
+- Gradients checked against finite differences; Adam or SGD with momentum; the benchmark reproduces the table in about 4 minutes on one core.
+
+## Quick start
+
+```bash
+make                                                      # mnn_train, mnn_bench
+./mnn_train --task gated --main 16,4 --control 16         # the 1156-parameter multiplexed net
+./mnn_train --task gated --main 16,92,92,4                # a deep MLP for comparison (no --control)
+```
 
 ## The model
 
@@ -112,3 +136,18 @@ The 2019 version (`Network.h`, `Node.h`, `main.cpp`, still in the git history) s
 - **Initialisation:** all-positive initial weights saturated tanh.
 
 The rewrite keeps the architecture and fixes the training.
+
+## References
+
+- D. Ha, A. Dai, Q. V. Le, *HyperNetworks*, [arXiv:1609.09106](https://arxiv.org/abs/1609.09106) (2016).
+- S. M. Jayakumar et al., *Multiplicative Interactions and Where to Find Them*, ICLR 2020.
+
+## Related projects
+
+- [NEAT-Implementation](https://github.com/fekoester/NEAT-Implementation): NeuroEvolution of Augmenting Topologies in C++17.
+- [AERes](https://github.com/fekoester/AERes): attention-enhanced reservoir computing, where the readout weights also depend on the current state.
+- [Causal-Convolution-Transformer-CCT](https://github.com/fekoester/Causal-Convolution-Transformer-CCT): a GPT-style model with a causal convolution path in each block.
+
+## Licence
+
+MIT, see [`LICENSE`](LICENSE).
